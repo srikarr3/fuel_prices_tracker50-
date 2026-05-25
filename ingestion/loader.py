@@ -29,12 +29,12 @@ def get_db_connection():
     Establishes and returns a connection to the PostgreSQL database.
     Configures SSL for compatibility with online hosts like Neon.
     """
-    host = os.getenv("DB_HOST", "localhost")
-    port = os.getenv("DB_PORT", "5432")
-    dbname = os.getenv("DB_NAME", "fuel_tracker")
-    user = os.getenv("DB_USER", "postgres")
-    password = os.getenv("DB_PASSWORD", "postgres")
-    sslmode = os.getenv("DB_SSLMODE", "require")
+    host = os.getenv("DB_HOST", "localhost").strip()
+    port = os.getenv("DB_PORT", "5432").strip()
+    dbname = os.getenv("DB_NAME", "fuel_tracker").strip()
+    user = os.getenv("DB_USER", "postgres").strip()
+    password = os.getenv("DB_PASSWORD", "postgres").strip()
+    sslmode = os.getenv("DB_SSLMODE", "require").strip()
 
     logger.info(f"Connecting to database {dbname} on {host}:{port} (SSL: {sslmode})...")
     

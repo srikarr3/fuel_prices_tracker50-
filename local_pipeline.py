@@ -91,11 +91,11 @@ def run_dbt():
     run_dbt_command("dbt test --profiles-dir .")
 
 def send_email_report(records):
-    smtp_host = os.getenv("SMTP_HOST")
-    smtp_port = os.getenv("SMTP_PORT")
-    smtp_user = os.getenv("SMTP_USER")
-    smtp_password = os.getenv("SMTP_PASSWORD")
-    smtp_mail_from = os.getenv("SMTP_MAIL_FROM")
+    smtp_host = os.getenv("SMTP_HOST").strip() if os.getenv("SMTP_HOST") else None
+    smtp_port = os.getenv("SMTP_PORT").strip() if os.getenv("SMTP_PORT") else None
+    smtp_user = os.getenv("SMTP_USER").strip() if os.getenv("SMTP_USER") else None
+    smtp_password = os.getenv("SMTP_PASSWORD").strip() if os.getenv("SMTP_PASSWORD") else None
+    smtp_mail_from = os.getenv("SMTP_MAIL_FROM").strip() if os.getenv("SMTP_MAIL_FROM") else None
     
     if not all([smtp_host, smtp_port, smtp_user, smtp_password, smtp_mail_from]):
         print("\n⚠️ SMTP Credentials not fully configured. Skipping daily email report.")
