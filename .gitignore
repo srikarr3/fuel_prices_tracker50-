@@ -1,0 +1,22 @@
+# Ignore environment variables / secrets
+.env
+
+# Python caching files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Local logs
+logs/
+*.log
+
+# dbt build outputs
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+
+# Local IDE folders
+.vscode/
+.idea/
+.gemini/

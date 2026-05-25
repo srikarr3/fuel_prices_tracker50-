@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: public
+    description: "Raw fuel price database schema"
+    tables:
+      - name: raw_fuel_prices
+        description: "Raw ingested petrol and diesel daily prices"
+        loaded_at_field: created_at

@@ -1,0 +1,31 @@
+# ==============================================================================
+# INDIA DAILY FUEL PRICE TRACKER - DBT PROJECT CONFIGURATION
+# ==============================================================================
+
+name: 'fuel_price_tracker'
+version: '1.0.0'
+config-version: 2
+
+# Profile matches our credentials definition in profiles.yml
+profile: 'fuel_price_tracker'
+
+# Directory structures
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_modules"
+  - "dbt_packages"
+
+# Materialization defaults for each layer
+models:
+  fuel_price_tracker:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

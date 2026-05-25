@@ -1,0 +1,103 @@
+# ==============================================================================
+# INDIA DAILY FUEL PRICE TRACKER - DOCKER COMPOSE INFRASTRUCTURE
+# ==============================================================================
+
+version: '3.8'
+
+x-airflow-common: &airflow-common
+  image: apache/airflow:2.8.1-python3.10
+  environment:
+    - AIRFLOW__CORE__EXECUTOR=LocalExecutor
+    - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://airflow:airflow@airflow-postgres:5432/airflow
+    - AIRFLOW__CORE__SQL_ALCHEMY_CONN=postgresql+psycopg2://airflow:airflow@airflow-postgres:5432/airflow
+    - AIRFLOW__CORE__LOAD_EXAMPLES=False
+    - AIRFLOW__CORE__LOGGING_LEVEL=INFO
+    - AIRFLOW__CORE__ENABLE_XCOM_PICKLING=True
+    # Pass our Neon Postgres credentials to Airflow tasks
+    - DB_HOST=${DB_HOST}
+    - DB_PORT=${DB_PORT}
+    - DB_NAME=${DB_NAME}
+    - DB_USER=${DB_USER}
+    - DB_PASSWORD=${DB_PASSWORD}
+    - DB_SSLMODE=${DB_SSLMODE}
+    - _PIP_ADDITIONAL_REQUIREMENTS=requests>=2.31.0 beautifulsoup4>=4.12.3 psycopg2-binary>=2.9.9 pandas>=2.2.1 dbt-core>=1.7.10 dbt-postgres>=1.7.10 python-dotenv>=1.0.1 pendulum>=3.0.0 numpy>=1.26.4 protobuf==4.25.2
+    - AIRFLOW_PROJ_DIR=/opt/airflow
+    # SMTP configuration for dispatching reports to msaisrikar333@gmail.com
+    - AIRFLOW__SMTP__SMTP_HOST=${SMTP_HOST:-smtp.gmail.com}
+    - AIRFLOW__SMTP__SMTP_PORT=${SMTP_PORT:-587}
+    - AIRFLOW__SMTP__SMTP_USER=${SMTP_USER:-}
+    - AIRFLOW__SMTP__SMTP_PASSWORD=${SMTP_PASSWORD:-}
+    - AIRFLOW__SMTP__SMTP_MAIL_FROM=${SMTP_MAIL_FROM:-msaisrikar333@gmail.com}
+    - AIRFLOW__SMTP__SMTP_SSL=${SMTP_SSL:-False}
+    - AIRFLOW__SMTP__SMTP_STARTTLS=${SMTP_STARTTLS:-True}
+  volumes:
+    - ./dags:/opt/airflow/dags
+    - ./scraper:/opt/airflow/dags/scraper       # Mount scraper module
+    - ./ingestion:/opt/airflow/dags/ingestion   # Mount ingestion module
+    - ./dbt:/opt/airflow/dbt                     # Mount dbt project folder
+    - ./requirements.txt:/opt/airflow/requirements.txt
+    - ./logs:/opt/airflow/logs                   # Mount logs folder so webserver and scheduler share logs!
+  user: "${AIRFLOW_UID:-1000}:0"
+  depends_on:
+    airflow-postgres:
+      condition: service_healthy
+
+services:
+  # Isolated Postgres container for Airflow METADATA ONLY
+  # (Data pipeline writes to the online Neon PostgreSQL database)
+  airflow-postgres:
+    image: postgres:14-alpine
+    environment:
+      - POSTGRES_USER=airflow
+      - POSTGRES_PASSWORD=airflow
+      - POSTGRES_DB=airflow
+    volumes:
+      - airflow-db-volume:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airflow -d airflow"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    ports:
+      - "5433:5432" # Bind to 5433 to prevent conflict with local Postgres services
+
+  # Initializer container to set up Airflow DB migrations and create admin user
+  airflow-init:
+    <<: *airflow-common
+    command: >
+      bash -c "
+      airflow db migrate &&
+      airflow users create --username admin --firstname Admin --lastname Admin --role Admin --email admin@example.com --password admin
+      "
+
+  # Airflow webserver to host visual scheduler UI
+  airflow-webserver:
+    <<: *airflow-common
+    command: webserver
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: always
+    depends_on:
+      airflow-postgres:
+        condition: service_healthy
+      airflow-init:
+        condition: service_completed_successfully
+
+  # Airflow scheduler to execute DAG triggers
+  airflow-scheduler:
+    <<: *airflow-common
+    command: scheduler
+    restart: always
+    depends_on:
+      airflow-postgres:
+        condition: service_healthy
+      airflow-init:
+        condition: service_completed_successfully
+
+volumes:
+  airflow-db-volume:

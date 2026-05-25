@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: stg_fuel_prices
+    description: "Staged, cleansed, and cast daily fuel price records"
+    columns:
+      - name: raw_price_id
+        description: "Primary key of the raw record"
+        tests:
+          - unique
+          - not_null
+      - name: city
+        description: "Cleaned city name"
+        tests:
+          - not_null
+      - name: state
+        description: "Cleaned state name"
+        tests:
+          - not_null
+      - name: petrol_price
+        description: "Price of petrol per liter in INR (₹)"
+        tests:
+          - not_null
+      - name: diesel_price
+        description: "Price of diesel per liter in INR (₹)"
+        tests:
+          - not_null
+      - name: price_date
+        description: "The date for which fuel prices are recorded"
+        tests:
+          - not_null
+      - name: ingested_at
+        description: "Timestamp when the record was written to the database"

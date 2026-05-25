@@ -1,0 +1,107 @@
+version: 2
+
+models:
+  - name: city_price_history
+    description: "Daily fuel price trends grouped by city"
+    columns:
+      - name: city
+        description: "Name of the city"
+        tests:
+          - not_null
+      - name: state
+        description: "Name of the state"
+        tests:
+          - not_null
+      - name: price_date
+        description: "Date of the price reading"
+        tests:
+          - not_null
+      - name: petrol_price
+        description: "Petrol price per liter in INR (₹)"
+        tests:
+          - not_null
+      - name: diesel_price
+        description: "Diesel price per liter in INR (₹)"
+        tests:
+          - not_null
+
+  - name: state_avg_prices
+    description: "Weekly rolling averages at the state level"
+    columns:
+      - name: state
+        description: "Name of the Indian state"
+        tests:
+          - not_null
+      - name: price_week
+        description: "First day (Monday) of the week for which average is calculated"
+        tests:
+          - not_null
+      - name: avg_petrol_price
+        description: "Weekly average petrol price"
+        tests:
+          - not_null
+      - name: avg_diesel_price
+        description: "Weekly average diesel price"
+        tests:
+          - not_null
+
+  - name: price_change_7day
+    description: "Week-on-week absolute and percentage change analysis per city"
+    columns:
+      - name: city
+        description: "Name of the city"
+        tests:
+          - not_null
+      - name: state
+        description: "Name of the state"
+        tests:
+          - not_null
+      - name: price_date
+        description: "Date of comparison"
+        tests:
+          - not_null
+      - name: petrol_price
+        description: "Current petrol price"
+      - name: petrol_price_7d_ago
+        description: "Petrol price from 7 days ago"
+      - name: petrol_abs_change
+        description: "Absolute difference in petrol price (Current - 7d ago)"
+      - name: petrol_pct_change
+        description: "Percentage difference in petrol price WoW"
+      - name: diesel_price
+        description: "Current diesel price"
+      - name: diesel_price_7d_ago
+        description: "Diesel price from 7 days ago"
+      - name: diesel_abs_change
+        description: "Absolute difference in diesel price (Current - 7d ago)"
+      - name: diesel_pct_change
+        description: "Percentage difference in diesel price WoW"
+
+  - name: most_expensive_cities
+    description: "The top 10 most expensive cities for the latest available date"
+    columns:
+      - name: city
+        description: "Name of the city"
+        tests:
+          - not_null
+      - name: state
+        description: "Name of the state"
+        tests:
+          - not_null
+      - name: price_date
+        description: "Latest pricing date"
+        tests:
+          - not_null
+      - name: petrol_price
+        description: "Petrol price"
+        tests:
+          - not_null
+      - name: diesel_price
+        description: "Diesel price"
+        tests:
+          - not_null
+      - name: petrol_rank
+        description: "Rank from 1 to 10 by petrol price descending"
+        tests:
+          - not_null
+          - unique
